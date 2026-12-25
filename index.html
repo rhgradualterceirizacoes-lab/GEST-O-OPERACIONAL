@@ -13,7 +13,7 @@
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
 <style>
-/* VOICE: mesma identidade da Gestão Financeira 360° — sistema corporativo Gradual & Corin
+/* VOICE: identidade visual corporativa do grupo Gradual & Corin
    IDEA: painel administrativo do grupo: menu lateral azul-marinho, barra superior branca, cartões
    PICTURE: ações rápidas em cartões com faixa colorida, indicadores com barra lateral, tabelas limpas
    COLOUR and TYPE: azul-marinho #0A2D5E + verde-petróleo #0F5A61, fundo cinza claro; Poppins
@@ -371,13 +371,15 @@ details summary{cursor:pointer;font-weight:500;min-height:28px;color:var(--navy-
 </style>
 <script>
 /* ===== Camada Firebase: login, banco compartilhado e fotos (versão GitHub Pages) =====
-   Mesmo projeto Firebase da Gestão Financeira (gestao-gradual-corin). Os dados deste app ficam
-   nas coleções op_* e as fotos (comprimidas) em op_fotos. Regras: firestore.rules. */
+   Projeto Firebase exclusivo da Gestão Operacional. Para conectar, preencha FB_CFG abaixo com a
+   configuração do app da Web (console do Firebase › Configurações do projeto › Seus apps).
+   Coleções: meta, usuarios, cadastros, registros, pontos, metas e fotos. Regras: firestore.rules. */
 (()=>{
-const FB_CFG={apiKey:'AIzaSyBUvX5EqcNUYHxXeQmcownQlFJJDbqI3r8',authDomain:'gestao-gradual-corin.firebaseapp.com',projectId:'gestao-gradual-corin',storageBucket:'gestao-gradual-corin.firebasestorage.app',messagingSenderId:'945317064120',appId:'1:945317064120:web:d98056482f218914dbb34d'};
-const DOM='@gestao360.app',PFX='op_';
+const FB_CFG={apiKey:'',authDomain:'',projectId:'',storageBucket:'',messagingSenderId:'',appId:''}; // ← configuração do projeto Firebase da Gestão Operacional
+const DOM='@gestaooperacional.app',PFX='';
 const email=l=>String(l||'').trim().toLowerCase()+DOM, loginDe=e=>String(e||'').replace(DOM,'');
 let RES;window.__auth=new Promise(r=>RES=r);
+if(!FB_CFG.apiKey||!FB_CFG.projectId){document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('login');b.innerHTML='<div class="lg-card"><h1>Gestão Operacional</h1><p>O sistema ainda não foi conectado ao banco de dados.</p><p class="lg-note">Administrador: preencha a configuração do projeto Firebase (FB_CFG) no arquivo index.html.</p></div>';b.hidden=false});return}
 if(!window.firebase){window.__fbErro='Não foi possível carregar o Firebase. Verifique a internet e recarregue a página.';RES();return}
 const app=firebase.initializeApp(FB_CFG),auth=app.auth(),fs=app.firestore();
 try{fs.settings({ignoreUndefinedProperties:true,merge:true})}catch(e){}
@@ -392,7 +394,7 @@ const user={id:async()=>auth.currentUser?auth.currentUser.uid:null,isOwner:async
 /* fotos: comprimidas no navegador e guardadas no Firestore (sem Firebase Storage) */
 const cache={},pend={};
 const PH=id=>'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4"><desc>op-foto-${id}</desc><rect width="4" height="4" fill="#e5e9ef"/></svg>`);
-function carregar(id){if(cache[id])return Promise.resolve(cache[id]);if(!pend[id])pend[id]=fs.doc('op_fotos/'+id).get().then(s=>{const d=s.exists&&s.data().d;if(!d)throw new Error('sem foto');cache[id]=d;
+function carregar(id){if(cache[id])return Promise.resolve(cache[id]);if(!pend[id])pend[id]=fs.doc('fotos/'+id).get().then(s=>{const d=s.exists&&s.data().d;if(!d)throw new Error('sem foto');cache[id]=d;
  const k=encodeURIComponent('op-foto-'+id);document.querySelectorAll('img,video').forEach(e=>{if((e.getAttribute('src')||'').includes(k))e.src=d});document.querySelectorAll('a').forEach(a=>{if((a.getAttribute('href')||'').includes(k))a.href=d});return d}).catch(e=>{delete pend[id];throw e});return pend[id]}
 window.fbFoto=id=>{if(!id)return '';if(cache[id])return cache[id];carregar(id).catch(()=>{});return PH(id)};
 window.fbResolve=async src=>{const m=/op-foto-([A-Za-z0-9_-]+)/.exec(decodeURIComponent(String(src||'')));return m?await carregar(m[1]):src};
@@ -400,7 +402,7 @@ function encolher(blob){return new Promise((res,rej)=>{const png=/png|svg|webp/.
  for(let i=0;i<7;i++){const k=Math.min(1,mx/Math.max(im.naturalWidth||mx,im.naturalHeight||mx)),c=document.createElement('canvas');c.width=Math.max(1,Math.round((im.naturalWidth||mx)*k));c.height=Math.max(1,Math.round((im.naturalHeight||mx)*k));const x=c.getContext('2d');if(!png){x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height)}x.drawImage(im,0,0,c.width,c.height);out=c.toDataURL(png?'image/png':'image/jpeg',q);if(out.length<850000)break;mx=Math.round(mx*.8);q=Math.max(.5,q-.08)}
  out.length<1000000?res(out):rej(new Error('grande'))};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('formato'))};im.src=u})}
 const assets={upload:async blob=>{if(!/^image\//.test(blob.type||'')){const x=new Error('Somente fotos podem ser enviadas nesta versão.');x.code='tipo';throw x}
- const d=await encolher(blob),r=await fs.collection('op_fotos').add({d,por:auth.currentUser?.uid||'',em:Date.now()}).catch(mapErr);cache[r.id]=d;return {id:r.id,url:'',sizeBytes:Math.round(d.length*.75),contentType:d.slice(5,d.indexOf(';'))}}};
+ const d=await encolher(blob),r=await fs.collection('fotos').add({d,por:auth.currentUser?.uid||'',em:Date.now()}).catch(mapErr);cache[r.id]=d;return {id:r.id,url:'',sizeBytes:Math.round(d.length*.75),contentType:d.slice(5,d.indexOf(';'))}}};
 const downloads={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data],{type:/\.pdf$/i.test(filename)?'application/pdf':/\.csv$/i.test(filename)?'text/csv;charset=utf-8':'application/octet-stream'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}};
 window.claude={use:async n=>({db,user,assets,downloads})[n]||null};
 /* fotos em nova aba: o navegador bloqueia abrir data: direto, então abre como arquivo temporário */
@@ -414,13 +416,13 @@ window.fbConta={
  criar:async(login,senha)=>{const a2=(firebase.apps.find(a=>a.name==='cadastro')||firebase.initializeApp(FB_CFG,'cadastro')).auth();try{await a2.setPersistence(firebase.auth.Auth.Persistence.NONE)}catch(e){}
   let c;try{c=await a2.createUserWithEmailAndPassword(email(login),senha)}catch(e){if(e.code!=='auth/email-already-in-use')throw e;try{c=await a2.signInWithEmailAndPassword(email(login),senha)}catch(_){const x=new Error('existe');x.code='existe';throw x}}
   const id=c.user.uid;await a2.signOut();return id}};
-window.fbErroMsg=e=>({'auth/invalid-credential':'Usuário ou senha incorretos.','auth/wrong-password':'Senha incorreta.','auth/user-not-found':'Usuário não encontrado.','auth/invalid-email':'Usuário inválido: use letras, números, ponto, hífen ou sublinhado.','auth/weak-password':'A senha precisa ter pelo menos 6 caracteres.','auth/too-many-requests':'Muitas tentativas. Aguarde alguns minutos e tente de novo.','auth/network-request-failed':'Sem conexão com a internet.','existe':'Esse usuário já existe (por exemplo, na Gestão Financeira). Para vinculá-lo, informe a senha atual dele.','invalid_argument':'Sem permissão no banco de dados. Confira se as regras do Firebase foram publicadas.','permission-denied':'Sem permissão no banco de dados. Confira se as regras do Firebase foram publicadas.'})[e&&e.code]||('Erro: '+((e&&(e.message||e.code))||'desconhecido'));
+window.fbErroMsg=e=>({'auth/invalid-credential':'Usuário ou senha incorretos.','auth/wrong-password':'Senha incorreta.','auth/user-not-found':'Usuário não encontrado.','auth/invalid-email':'Usuário inválido: use letras, números, ponto, hífen ou sublinhado.','auth/weak-password':'A senha precisa ter pelo menos 6 caracteres.','auth/too-many-requests':'Muitas tentativas. Aguarde alguns minutos e tente de novo.','auth/network-request-failed':'Sem conexão com a internet.','existe':'Esse usuário já existe. Para reativá-lo, informe a senha atual dele ou escolha outro nome de usuário.','invalid_argument':'Sem permissão no banco de dados. Confira se as regras do Firebase foram publicadas.','permission-denied':'Sem permissão no banco de dados. Confira se as regras do Firebase foram publicadas.'})[e&&e.code]||('Erro: '+((e&&(e.message||e.code))||'desconhecido'));
 
 /* tela de login */
 const $=s=>document.querySelector(s);
 const okLogin=l=>/^[a-z0-9._-]{3,40}$/.test(String(l||'').trim().toLowerCase());
-async function iniciar(u){try{const m=await fs.doc('op_meta/publico').get();OWNER=!!(m.exists&&m.data().ownerUid===u.uid)}catch(e){OWNER=false}started=true;$('#login').hidden=true;RES()}
-async function mostrar(){let semMaster=false;try{const m=await fs.doc('op_meta/publico').get();semMaster=!m.exists}catch(e){}
+async function iniciar(u){try{const m=await fs.doc('meta/publico').get();OWNER=!!(m.exists&&m.data().ownerUid===u.uid)}catch(e){OWNER=false}started=true;$('#login').hidden=true;RES()}
+async function mostrar(){let semMaster=false;try{const m=await fs.doc('meta/publico').get();semMaster=!m.exists}catch(e){}
  const box=$('#login'),logos=[...document.querySelectorAll('.brand-imgs img')].map(i=>`<img src="${i.src}" alt="${i.alt}">`).join('');
  box.innerHTML=`<form class="lg-card" id="lgForm" autocomplete="on"><div class="lg-logos">${logos}</div><h1>Gestão Operacional</h1>
  ${semMaster?`<p>Primeiro acesso: cadastre o usuário <strong>Master</strong>, que administra o sistema.</p>
@@ -428,14 +430,14 @@ async function mostrar(){let semMaster=false;try{const m=await fs.doc('op_meta/p
  <label>Usuário<input id="lgUser" required autocomplete="username" autocapitalize="none" spellcheck="false"></label>
  <label>Senha<input id="lgPass" type="password" required autocomplete="${semMaster?'new-password':'current-password'}"></label>
  <div class="lg-err" id="lgErr"></div><button id="lgBtn">${semMaster?'Criar acesso Master':'Entrar'}</button>
- <p class="lg-note">${semMaster?'Já usa a Gestão Financeira? Pode usar o mesmo usuário e senha.':'Esqueceu a senha? Peça ao Master para cadastrar um novo acesso.'}</p></form>`;
+ <p class="lg-note">${semMaster?'Guarde bem este usuário e senha: o Master administra todos os acessos.':'Esqueceu a senha? Peça ao Master para cadastrar um novo acesso.'}</p></form>`;
  box.hidden=false;
  $('#lgForm').addEventListener('submit',async ev=>{ev.preventDefault();const err=$('#lgErr'),btn=$('#lgBtn'),l=$('#lgUser').value.trim().toLowerCase(),s=$('#lgPass').value;err.textContent='';
   if(!okLogin(l)){err.textContent='Usuário inválido: de 3 a 40 letras minúsculas, números, ponto, hífen ou sublinhado.';return}
   btn.disabled=true;busy=true;
   try{if(semMaster){const nome=$('#lgNome').value.trim();if(!nome)throw {code:'x',message:'Informe seu nome.'};
     let c;try{c=await auth.createUserWithEmailAndPassword(email(l),s)}catch(e){if(e.code!=='auth/email-already-in-use')throw e;c=await auth.signInWithEmailAndPassword(email(l),s)}
-    const id=c.user.uid,b=fs.batch();b.set(fs.doc('op_meta/publico'),{ownerUid:id,em:Date.now()});b.set(fs.doc('op_usuarios/'+id),{nome,login:l,papel:'master',ativo:true,contratos:[],tel:'',cargo:'',atualizadoEm:Date.now()});await b.commit();await iniciar(c.user)}
+    const id=c.user.uid,b=fs.batch();b.set(fs.doc('meta/publico'),{ownerUid:id,em:Date.now()});b.set(fs.doc('usuarios/'+id),{nome,login:l,papel:'master',ativo:true,contratos:[],tel:'',cargo:'',atualizadoEm:Date.now()});await b.commit();await iniciar(c.user)}
    else{const c=await auth.signInWithEmailAndPassword(email(l),s);await iniciar(c.user)}}
   catch(e){err.textContent=e&&e.code==='x'?e.message:fbErroMsg(e);if(semMaster&&auth.currentUser&&!started)auth.signOut().catch(()=>{})}
   finally{busy=false;btn.disabled=false}})}
@@ -568,7 +570,7 @@ function chrome(){const p=papel(),nav=NAV[p]||[];
  const TT={inicio:isMaster()?'Painel do Master':'Minha carteira',novo:S.draft?TIPOS[S.draft.tipo]?.n:'Novo registro',registros:'Registros',validar:'Verificação do Master',solicitacoes:'Solicitações',painel:'Painel de indicadores',contratos:isMaster()?'Cadastros':'Contratos da carteira'};
  $('#pgTitle').textContent=p?(TT[S.route]||'Gestão Operacional'):'Gestão Operacional';
  $('#pgSub').textContent=(S.emp==='todas'?'Grupo consolidado · Gradual e Corin':empNome(S.emp))+(p?' · '+PAPEIS[p]:'');
- const n=myName();$('#who').innerHTML=`<button class="tag" data-act="conta" type="button" style="cursor:pointer" title="Minha conta">${esc((n||fbConta.login()||'Minha conta').split(' ')[0])}${p?' · '+esc(PAPEIS[p]):''}</button>`;
+ const n=myName();$('#who').innerHTML=`<button class="tag" data-act="conta" type="button" style="cursor:pointer" title="Minha conta">${esc((n||(window.fbConta?fbConta.login():'')||'Minha conta').split(' ')[0])}${p?' · '+esc(PAPEIS[p]):''}</button>`;
  const tb=$('#testbar');tb.hidden=!S.as;if(S.as)tb.innerHTML=`Modo de teste: você está vendo o app como ${esc(PAPEIS[S.as])}<button data-act="sairTeste">Voltar ao Master</button>`}
 function render(force){
  const v=$('#view');chrome();
@@ -1050,7 +1052,7 @@ async function saveCt(){const c=S.ctEdit,e=[];['nome','razao','endereco','inicio
  const id=c.id||'c'+rid(),o={...clone(c),escopo:esc0,itens:it0,cnpj:fmtCNPJ(c.cnpj),atualizadoEm:Date.now()};delete o.id;
  try{await db.doc('cadastros/geral/contratos/'+id).set(o);toast('Contrato salvo.');closeSheet()}catch(err){toast(err?.code==='invalid_argument'?'Somente o Master altera contratos.':'Falha ao salvar.')}}
 function userSheet(){const u=S.uEdit,cs=contracts.slice().sort(byName);
- $('#sheetBody').innerHTML=`<div class="sh-h"><div><h2>${u.existente?'Editar usuário':'Adicionar usuário'}</h2><p class="muted small" style="margin:4px 0 0">${u.existente?'Usuário de acesso: <strong>'+esc(u.login||'—')+'</strong>':'Crie o usuário e uma senha provisória e entregue à pessoa. Quem já usa a Gestão Financeira pode usar o mesmo usuário: informe a senha atual dele.'}</p></div><button class="x" data-act="fechar" aria-label="Fechar">×</button></div>
+ $('#sheetBody').innerHTML=`<div class="sh-h"><div><h2>${u.existente?'Editar usuário':'Adicionar usuário'}</h2><p class="muted small" style="margin:4px 0 0">${u.existente?'Usuário de acesso: <strong>'+esc(u.login||'—')+'</strong>':'Crie o usuário e uma senha provisória e entregue à pessoa. Ela troca a senha no primeiro acesso, clicando no próprio nome.'}</p></div><button class="x" data-act="fechar" aria-label="Fechar">×</button></div>
  ${u.existente?'':`<div class="g2" style="margin-top:12px">${fld('Usuário de acesso *',`<input id="uLogin" autocapitalize="none" spellcheck="false" autocomplete="off" placeholder="ex.: joao.silva">`)}${fld('Senha provisória *',`<input id="uSenha" type="text" autocomplete="off" placeholder="mínimo 6 caracteres">`)}</div>`}
  ${(u.id||u.novo)?`<div id="uForm" style="display:grid;gap:12px;margin-top:12px">
  <p style="margin:0" id="uSel"></p>
