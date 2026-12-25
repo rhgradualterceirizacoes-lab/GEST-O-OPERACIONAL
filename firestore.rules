@@ -23,7 +23,11 @@ service cloud.firestore {
       allow create: if master()
         || (logado() && request.auth.uid == uid && !exists(metaDoc())
             && getAfter(metaDoc()).data.ownerUid == uid && request.resource.data.papel == 'master');
-      allow update, delete: if master();
+      // o Master altera qualquer cadastro; cada pessoa só registra o próprio último acesso e a criação da própria senha
+      allow update: if master()
+        || (ativo() && request.auth.uid == uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ultimoAcesso', 'trocarSenha', 'senhaEm']));
+      allow delete: if master();
     }
 
     // Contratos, empresas, funções, checklists e metas: todos leem, só o Master altera

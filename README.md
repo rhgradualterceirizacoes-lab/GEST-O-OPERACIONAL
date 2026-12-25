@@ -17,9 +17,13 @@ Login, usuários e dados ficam em um **projeto Firebase exclusivo** deste sistem
 
 ## Acesso
 
-- **Primeiro acesso:** a primeira pessoa a abrir o site cadastra o usuário **Master**.
-- **Usuários:** o Master cadastra cada pessoa em **Cadastros › Usuários e acessos**, com usuário, senha provisória, perfil (Master, Supervisor ou Colaborador) e carteira de contratos.
-- **Senha:** cada um troca a própria senha clicando no seu nome, no topo da tela. Ninguém vê senhas; elas ficam só no Firebase Authentication. Se alguém esquecer a senha, o Master cria um novo acesso para a pessoa.
+- **Primeiro acesso:** a primeira pessoa a abrir o site cadastra o usuário **Master** (gerência).
+- **Gerência › Usuários:** o Master cadastra cada pessoa com usuário, senha provisória (o botão **Gerar** cria uma), perfil (Master, Supervisor ou Colaborador), cargo e carteira de contratos. Ao salvar, o app mostra os dados de acesso para **copiar** ou **enviar por WhatsApp**.
+- **Primeiro login:** quem entra com senha provisória é obrigado a criar uma senha própria antes de usar o app.
+- **Trocar senha:** cada um troca a própria senha clicando no seu nome, no topo da tela.
+- **Esqueceu a senha:** ninguém vê nem altera a senha de outra pessoa. Na ficha do usuário, o Master usa **Gerar novo acesso**: o app cria um novo usuário (ex.: `joao.silva2`) com senha provisória, e o antigo para de funcionar. Os registros antigos continuam com o nome da pessoa.
+- **Bloquear:** desmarque **Acesso ativo** na ficha do usuário.
+- A lista mostra a situação de cada pessoa: ativa ou bloqueada, ainda com senha provisória e o último acesso.
 
 ## Onde ficam os dados
 
