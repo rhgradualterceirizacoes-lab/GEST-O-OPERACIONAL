@@ -4,16 +4,16 @@ Sistema web de gestão operacional dos contratos da Gradual Terceirização e da
 
 Arquivo único (`index.html`), publicado no GitHub Pages: https://rhgradualterceirizacoes-lab.github.io/GEST-O-OPERACIONAL/
 
-Login, usuários e dados ficam em um **projeto Firebase exclusivo** deste sistema.
+Login, usuários e dados ficam em um **projeto Firebase exclusivo** deste sistema: `gestao-operacional-e47f2`.
 
 ## Configuração (uma vez)
 
 1. No [console do Firebase](https://console.firebase.google.com/), crie um projeto (ex.: `gestao-operacional`). O Google Analytics é opcional.
 2. **Authentication › Começar › Método de login:** ative **E-mail/senha**.
 3. **Firestore Database › Criar banco de dados:** modo de produção, local `southamerica-east1 (São Paulo)`.
-4. **Firestore Database › Regras:** cole o conteúdo de [`firestore.rules`](firestore.rules) e clique em **Publicar**.
+4. **Firestore Database › Regras:** cole o conteúdo de [`firestore.rules`](firestore.rules) e clique em **Publicar** ([abrir no console](https://console.firebase.google.com/project/gestao-operacional-e47f2/firestore/rules)).
 5. **Configurações do projeto › Seus apps › Web (`</>`):** registre o app e copie o objeto `firebaseConfig`.
-6. Em `index.html`, preencha `FB_CFG` com esses valores (`apiKey`, `authDomain`, `projectId`, `storageBucket`, `messagingSenderId`, `appId`).
+6. Em `index.html`, `FB_CFG` traz esses valores (já preenchidos para o projeto `gestao-operacional-e47f2`).
 
 ## Acesso
 

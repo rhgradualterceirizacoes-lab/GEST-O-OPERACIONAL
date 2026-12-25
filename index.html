@@ -375,7 +375,7 @@ details summary{cursor:pointer;font-weight:500;min-height:28px;color:var(--navy-
    configuração do app da Web (console do Firebase › Configurações do projeto › Seus apps).
    Coleções: meta, usuarios, cadastros, registros, pontos, metas e fotos. Regras: firestore.rules. */
 (()=>{
-const FB_CFG={apiKey:'',authDomain:'',projectId:'',storageBucket:'',messagingSenderId:'',appId:''}; // ← configuração do projeto Firebase da Gestão Operacional
+const FB_CFG={apiKey:'AIzaSyAEaHemV2wU57WvcCDhs2bP3x8Bo5Bk45k',authDomain:'gestao-operacional-e47f2.firebaseapp.com',projectId:'gestao-operacional-e47f2',storageBucket:'gestao-operacional-e47f2.firebasestorage.app',messagingSenderId:'566390169649',appId:'1:566390169649:web:c02f3e6297d2e87956b510'}; // projeto Firebase exclusivo da Gestão Operacional (a apiKey não é secreta; a proteção vem das regras)
 const DOM='@gestaooperacional.app',PFX='';
 const email=l=>String(l||'').trim().toLowerCase()+DOM, loginDe=e=>String(e||'').replace(DOM,'');
 let RES;window.__auth=new Promise(r=>RES=r);
