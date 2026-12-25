@@ -346,11 +346,15 @@ dl.kv{font-size:13.5px;gap:8px 18px}
 .rw .fld{gap:0}
 @media(max-width:600px){
  .stack tr{padding-block:8px}
- .stack td{display:grid;grid-template-columns:44% minmax(0,1fr);gap:4px 12px;padding:5px 12px;align-items:baseline}
- .stack td::before{float:none;width:auto;margin:0;font-size:12.5px;line-height:1.4;color:var(--text-2);white-space:normal;overflow-wrap:anywhere}
+ .stack td{display:grid;grid-template-columns:44% minmax(0,1fr);gap:0 12px;padding:5px 12px;align-items:baseline}
+ .stack td::before{float:none;width:auto;margin:0;font-size:12.5px;line-height:1.4;color:var(--text-2);white-space:normal;overflow-wrap:anywhere;grid-column:1;grid-row:1 / span 30;align-self:start}
+ .stack td>*{grid-column:2}
+ .stack td>.chip{justify-self:start}
  .stack td[colspan]{display:block;padding-top:12px}
 }
 @media(max-width:600px){.g1m{grid-template-columns:1fr!important}}
+.imp-bar{margin:12px 0 4px}
+.sheet-card .stack td>div{line-height:1.4}
 /* ===== escala tipográfica e espaçamento (celular) ===== */
 @media(max-width:820px){
  body{font-size:15px}
@@ -475,7 +479,7 @@ function encolher(blob){return new Promise((res,rej)=>{const png=/png|svg|webp/.
  out.length<1000000?res(out):rej(new Error('grande'))};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('formato'))};im.src=u})}
 const assets={upload:async blob=>{if(!/^image\//.test(blob.type||'')){const x=new Error('Somente fotos podem ser enviadas nesta versão.');x.code='tipo';throw x}
  const d=await encolher(blob),r=await fs.collection('fotos').add({d,por:auth.currentUser?.uid||'',em:Date.now()}).catch(mapErr);cache[r.id]=d;return {id:r.id,url:'',sizeBytes:Math.round(d.length*.75),contentType:d.slice(5,d.indexOf(';'))}}};
-const downloads={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data],{type:/\.pdf$/i.test(filename)?'application/pdf':/\.csv$/i.test(filename)?'text/csv;charset=utf-8':'application/octet-stream'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}};
+const downloads={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data],{type:/\.pdf$/i.test(filename)?'application/pdf':/\.csv$/i.test(filename)?'text/csv;charset=utf-8':/\.xlsx$/i.test(filename)?'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':'application/octet-stream'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}};
 window.claude={use:async n=>({db,user,assets,downloads})[n]||null};
 /* fotos em nova aba: o navegador bloqueia abrir data: direto, então abre como arquivo temporário */
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="data:"]');if(!a)return;e.preventDefault();fetch(a.href).then(r=>r.blob()).then(b=>window.open(URL.createObjectURL(b),'_blank'))},true);
@@ -1093,7 +1097,7 @@ function vCont(){const M=isMaster(),cs=contratos();if(S.sub==='usuarios')S.sub='
   <div class="row"><label class="btn filebtn">${E[k].logo?'Trocar logomarca':'Enviar logomarca'}<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" data-logo="${k}"></label>${E[k].logo?`<button class="btn sm" data-rmlogo="${k}">Remover</button>`:''}</div></div></div>`).join('')}</div><div class="row"><button class="btn p" data-act="saveEmp">Salvar empresas</button></div>`}
  if(sub==='funcoes')body=`<p class="muted">Funções usadas no escopo dos contratos e na vistoria. A lista fica sempre em ordem alfabética e já inclui as funções em uso nos contratos.</p><div class="row"><input id="novaFn" placeholder="Nova função (ex.: Porteiro folguista)" style="flex:1"><button class="btn p" data-act="addFn">Adicionar</button></div>
   <div class="list" style="margin-top:12px">${funcoes().map(f=>{const n=contracts.filter(c=>(c.escopo||[]).some(e=>e.funcao===f)).length;return `<div class="it" style="grid-template-columns:1fr auto"><span class="tx"><b>${esc(f)}</b><small>${n?`Em uso em ${n} contrato(s)`:'Sem contratos vinculados'}</small></span><button class="btn sm" data-rmfn="${esc(f)}" ${n?'disabled title="Em uso em contratos"':''}>Remover</button></div>`}).join('')}</div>`;
- $('#view').innerHTML=`<h1>Cadastros</h1><div class="subtabs">${tab('contratos','Contratos')}${tab('empresas','Empresas')}${tab('funcoes','Funções')}${tab('checklists','Checklists')}</div>${body}`}
+ $('#view').innerHTML=`<h1>Cadastros</h1>${impBar()}<div class="subtabs">${tab('contratos','Contratos')}${tab('empresas','Empresas')}${tab('funcoes','Funções')}${tab('checklists','Checklists')}</div>${body}`}
 function newCt(){return {id:'',empresa:S.emp==='todas'?'Gradual':S.emp,nome:'',razao:'',cnpj:'',inicio:'',fim:'',endereco:'',lat:'',lng:'',profissionais:'',escopo:[ROW_TPL.escopo()],itens:[],resp:{nome:'',tel:'',email:''},obs:''}}
 function editCt(id){S.ctEdit=id?clone(ct(id)):newCt();if(!S.ctEdit)return;ctSheet()}
 function ctSheet(){const c=S.ctEdit,f=(k,l,t='text',x='')=>fld(l,`<input data-ce="${k}" type="${t}" value="${esc(getPath(c,k)??'')}" ${x}>`);
@@ -1133,7 +1137,7 @@ function uListHTML(){const q=(S.uq||'').trim().toLowerCase(),f=S.uf||'';
 function vUsers(){if(!isMaster()){go('inicio');return}
  const all=Object.values(users).filter(u=>!u.substituidoPor),at=all.filter(u=>u.ativo!==false),c=k=>at.filter(u=>u.papel===k).length;
  $('#view').innerHTML=`<h1>${USR_T}</h1><p class="muted" style="margin:6px 0 16px">${USR_SUB}</p>
- <div class="kpis"><div class="kpi"><span>Usuários ativos</span><b>${at.length}</b><span>${all.length-at.length} bloqueado(s)</span></div><div class="kpi"><span>Master</span><b>${c('master')}</b><span>gerência</span></div><div class="kpi"><span>Supervisores</span><b>${c('supervisor')}</b><span>vistorias e ocorrências</span></div><div class="kpi"><span>Colaboradores</span><b>${c('colaborador')}</b><span>lançamentos</span></div></div>
+ ${impUsers()?impBar():''}<div class="kpis"><div class="kpi"><span>Usuários ativos</span><b>${at.length}</b><span>${all.length-at.length} bloqueado(s)</span></div><div class="kpi"><span>Master</span><b>${c('master')}</b><span>gerência</span></div><div class="kpi"><span>Supervisores</span><b>${c('supervisor')}</b><span>vistorias e ocorrências</span></div><div class="kpi"><span>Colaboradores</span><b>${c('colaborador')}</b><span>lançamentos</span></div></div>
  <div class="pan"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Equipe cadastrada</h2><button class="btn p" data-act="novoUser">＋ Novo usuário</button></div>
  <div class="g2" style="margin-top:14px">${fld('Buscar',`<input id="uSearch" type="search" value="${esc(S.uq||'')}" placeholder="Nome, usuário, cargo ou telefone" autocomplete="off">`)}${fld('Perfil',`<select id="uFilter">${opts([['','Todos'],['master','Master'],['supervisor','Supervisores'],['colaborador','Colaboradores'],['inativo','Bloqueados']],S.uf||'')}</select>`)}</div>
  <div class="list" id="uList" style="margin-top:14px">${uListHTML()}</div></div>
@@ -1173,6 +1177,183 @@ function respOpts(){const ids=new Set(Object.keys(users).filter(id=>users[id].at
 async function saveFn(list,msg){const n=clone(cfg)||{};n.funcoes=[...new Set(list)].sort((a,b)=>a.localeCompare(b,'pt-BR'));try{await db.doc('cadastros/config').set(n);toast(msg);setTimeout(vCont,200)}catch(e){toast('Falha ao salvar.')}}
 async function saveEmp(){const E=S.empEdit;for(const k of ['Gradual','CORIN']){if(!String(E[k].razao||'').trim()){toast(`Informe a razão social da ${k}.`);return}if(E[k].cnpj&&!cnpjOK(E[k].cnpj)){toast(`CNPJ da ${k} inválido.`);return}if(E[k].cnpj)E[k].cnpj=fmtCNPJ(E[k].cnpj)}
  try{await db.doc('cadastros/empresas').set(clone(E));toast('Empresas salvas.')}catch(e){toast(e?.code==='invalid_argument'?'Somente o Master altera as empresas.':'Falha ao salvar.')}}
+
+/* ---------- IMPORTAÇÃO POR PLANILHA (SheetJS) ---------- */
+const XLSX_URL='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+let _xl=null;
+function loadXLSX(){if(window.XLSX)return Promise.resolve(window.XLSX);if(_xl)return _xl;
+ _xl=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=XLSX_URL;sc.onload=()=>window.XLSX?res(window.XLSX):rej(new Error('xlsx'));sc.onerror=()=>{_xl=null;rej(new Error('xlsx'))};document.head.appendChild(sc)});return _xl}
+const impUsers=()=>!!window.fbConta;
+const NRM=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const IMP_COLS={
+ contratos:[['empresa','Empresa'],['nome','Nome do condomínio *'],['razao','Razão social *'],['cnpj','CNPJ *'],['endereco','Endereço *'],['inicio','Início da vigência *'],['fim','Fim da vigência'],['profissionais','Profissionais vinculados *'],['respNome','Responsável *'],['respTel','Telefone do responsável *'],['respEmail','E-mail do responsável *'],['lat','Latitude'],['lng','Longitude'],['obs','Observações']],
+ escopo:[['contrato','Nome do condomínio *'],['funcao','Função *'],['qtd','Quantidade *'],['escala','Escala'],['horario','Horário']],
+ itens:[['contrato','Nome do condomínio *'],['item','Item *'],['tipo','Tipo'],['qtd','Quantidade'],['un','Unidade']],
+ funcoes:[['funcao','Função *']],
+ usuarios:[['nome','Nome *'],['login','Usuário *'],['senha','Senha provisória'],['papel','Perfil *'],['cargo','Cargo'],['tel','Telefone'],['contratos','Contratos']]};
+const IMP_ABAS={contratos:'Contratos',escopo:'Escopo',itens:'Materiais',funcoes:'Funções',usuarios:'Usuários'};
+const IMP_REQ={contratos:['nome'],escopo:['contrato','funcao'],itens:['contrato','item'],funcoes:['funcao'],usuarios:['nome','login']};
+const IMP_ALIAS={nome:['condominio','nome do contrato','posto','contrato'],contrato:['condominio','contrato','nome do condominio','posto'],razao:['razao social','razao'],endereco:['endereco','localizacao'],
+ inicio:['inicio','data de inicio','inicio do contrato'],fim:['fim','termino','data de termino','fim do contrato'],profissionais:['profissionais','qtd profissionais','quantidade de profissionais','efetivo'],
+ respNome:['responsavel','sindico','nome do responsavel'],respTel:['telefone','telefone responsavel','celular'],respEmail:['e mail','email','e mail do responsavel'],lat:['lat','latitude'],lng:['lng','long','longitude'],obs:['observacao','obs'],
+ funcao:['funcao','cargo funcao','posto de trabalho'],qtd:['qtd','qtde','quantidade'],un:['un','unid','unidade'],tipo:['tipo','categoria'],item:['item','material','equipamento','descricao'],
+ login:['usuario','login','usuario de acesso'],senha:['senha','senha provisoria'],papel:['perfil','papel','perfil de acesso'],tel:['telefone','celular','whatsapp'],cargo:['cargo'],contratos:['contratos','carteira','carteira de contratos']};
+function impColMap(hdr,tipo){const H=hdr.map(NRM),m={},used=new Set();
+ const take=(k,fn)=>{if(m[k]!==undefined)return;const i=H.findIndex((h,ix)=>h&&!used.has(ix)&&fn(h));if(i>=0){m[k]=i;used.add(i)}};
+ IMP_COLS[tipo].forEach(([k,l])=>take(k,h=>h===NRM(l)));
+ IMP_COLS[tipo].forEach(([k])=>take(k,h=>(IMP_ALIAS[k]||[]).includes(h)));
+ IMP_COLS[tipo].forEach(([k,l])=>take(k,h=>h.startsWith(NRM(l))||(IMP_ALIAS[k]||[]).some(a=>a.length>3&&h.startsWith(a))));
+ return m}
+function impTipoAba(nome){const n=NRM(nome);if(n.includes('instru'))return 'skip';if(n.includes('usuar')||n.includes('acesso'))return 'usuarios';if(n.includes('escopo'))return 'escopo';if(n.includes('materi')||n.includes('equipa')||n.includes('itens'))return 'itens';if(n.includes('func'))return 'funcoes';if(n.includes('contrat')||n.includes('condom'))return 'contratos';return ''}
+const impCell=v=>v==null?'':(typeof v==='string'?v.trim():v);
+function impISO(v){if(v===''||v==null)return '';if(typeof v==='number'&&v>20000&&v<80000){const d=new Date(Date.UTC(1899,11,30)+Math.round(v)*864e5);return d.toISOString().slice(0,10)}
+ const s=String(v).trim();let m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/);if(m){let y=+m[3];if(y<100)y+=2000;return `${y}-${String(m[2]).padStart(2,'0')}-${String(m[1]).padStart(2,'0')}`}
+ m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[0]:null}
+const impEmp=v=>{const n=NRM(v);if(!n)return '';if(n.includes('gradual'))return 'Gradual';if(n.includes('corin'))return 'CORIN';return null};
+const impPapel=v=>{const n=NRM(v);if(!n)return '';if(/master|gerenc|gerente|admin/.test(n))return 'master';if(n.includes('super'))return 'supervisor';if(n.includes('colab')||n.includes('funcion'))return 'colaborador';return null};
+const impTipoItem=v=>ITEM_TIPOS.find(t=>NRM(t)===NRM(v))||(NRM(v).includes('epi')?'EPI':NRM(v).includes('equip')?'Equipamento':'Material');
+const impStr=v=>v===''||v==null?'':String(typeof v==='number'&&!Number.isInteger(v)?v:v).trim();
+async function impLer(file){if(!isMaster()){toast('Somente o Master importa cadastros.');return}
+ toast('Lendo a planilha…');let X;try{X=await loadXLSX()}catch(e){toast('Não foi possível carregar o leitor de planilhas. Verifique a internet e tente de novo.');return}
+ let wb;try{wb=X.read(await file.arrayBuffer(),{type:'array'})}catch(e){toast('Arquivo não reconhecido. Use .xlsx, .xls ou .csv.');return}
+ const abas={},ign=[];
+ for(const nome of wb.SheetNames){const ws=wb.Sheets[nome];if(!ws||!ws['!ref'])continue;const rows=X.utils.sheet_to_json(ws,{header:1,raw:true,defval:null,blankrows:true});
+  let tipo=impTipoAba(nome);if(tipo==='skip')continue;
+  let best={i:-1,n:0,t:tipo};for(let i=0;i<Math.min(12,rows.length);i++){const hdr=(rows[i]||[]).map(c=>c==null?'':String(c));
+   for(const t of (tipo?[tipo]:Object.keys(IMP_COLS))){if(t==='usuarios'&&!impUsers())continue;const m=impColMap(hdr,t),n=Object.keys(m).length;if(IMP_REQ[t].every(k=>m[k]!==undefined)&&n>best.n)best={i,n,t,m}}}
+  if(best.i<0){ign.push(nome);continue}
+  const lin=[];for(let r=best.i+1;r<rows.length;r++){const row=rows[r]||[];const o={_linha:r+1};let any=false;for(const [k,ix] of Object.entries(best.m)){const v=impCell(row[ix]);o[k]=v;if(v!=='')any=true}if(any)lin.push(o)}
+  abas[best.t]=(abas[best.t]||[]).concat(lin.map(o=>({...o,_aba:nome})))}
+ if(!Object.keys(abas).length){toast('Nenhuma aba reconhecida. Baixe a planilha de cadastro e use as mesmas colunas.');return}
+ S.imp=impAnalisar(abas,file.name,ign);S.impTab=['contratos','escopo','itens','funcoes','usuarios'].find(k=>S.imp[k].length)||'contratos';impSheet()}
+function impAnalisar(abas,arquivo,ign){const R={arquivo,ign,contratos:[],escopo:[],itens:[],funcoes:[],usuarios:[],avisoUsuarios:!impUsers()&&false};
+ const fnSet=new Map(funcoes().map(f=>[NRM(f),f])),fnNovas=new Map();
+ const addFn=f=>{const k=NRM(f);if(!k)return '';if(fnSet.has(k))return fnSet.get(k);if(!fnNovas.has(k))fnNovas.set(k,String(f).trim());return fnNovas.get(k)};
+ /* funções */
+ const vistas=new Set();(abas.funcoes||[]).forEach(o=>{const f=impStr(o.funcao),k=NRM(f);const it={linha:o._linha,funcao:f,erros:[]};
+  if(!k)it.erros.push('Função vazia.');else if(vistas.has(k))it.erros.push('Função repetida na planilha.');vistas.add(k);
+  it.acao=it.erros.length?'erro':(fnSet.has(k)?'existe':'novo');if(it.acao==='novo')addFn(f);R.funcoes.push(it)});
+ /* contratos */
+ const porNome=new Map(contracts.map(c=>[NRM(c.nome),c])),porCnpj=new Map(contracts.filter(c=>digits(c.cnpj).length===14).map(c=>[digits(c.cnpj),c]));
+ const entries=new Map(),nomesPl=new Set();
+ (abas.contratos||[]).forEach(o=>{const nome=impStr(o.nome),k=NRM(nome),cj=digits(o.cnpj);const e={linha:o._linha,nome,erros:[],avisos:[]};
+  if(!k){e.erros.push('Nome do condomínio vazio.');e.acao='erro';R.contratos.push(e);return}
+  if(nomesPl.has(k)){e.erros.push('Condomínio repetido na aba Contratos.');e.acao='erro';R.contratos.push(e);return}nomesPl.add(k);
+  const ex=porNome.get(k)||(cj.length===14?porCnpj.get(cj):null);
+  const c=ex?clone(ex):{...newCt(),escopo:[],itens:[]};e.id=ex?ex.id:'c'+rid();e.acao=ex?'atualizar':'novo';
+  const set=(f,v)=>{if(v!==''&&v!=null)c[f]=v};
+  const em=impEmp(o.empresa);if(em===null)e.erros.push('Empresa deve ser Gradual ou CORIN.');else if(em)c.empresa=em;else if(!ex)c.empresa=S.emp==='todas'?'':S.emp;
+  if(!c.empresa)e.erros.push('Informe a empresa (Gradual ou CORIN).');
+  set('nome',nome);set('razao',impStr(o.razao));set('endereco',impStr(o.endereco));set('obs',impStr(o.obs));
+  if(o.cnpj!==''&&o.cnpj!=null){if(!cnpjOK(o.cnpj))e.erros.push('CNPJ inválido.');else c.cnpj=fmtCNPJ(o.cnpj)}
+  for(const f of ['inicio','fim']){if(o[f]!==''&&o[f]!=null){const d=impISO(o[f]);if(d===null)e.erros.push(`${f==='inicio'?'Início':'Fim'} da vigência inválido (use dd/mm/aaaa).`);else c[f]=d}}
+  if(o.profissionais!==''&&o.profissionais!=null){const n=num(o.profissionais);if(n<0)e.erros.push('Profissionais vinculados inválido.');else c.profissionais=String(Math.round(n))}
+  for(const f of ['lat','lng']){if(o[f]!==''&&o[f]!=null){const n=parseFloat(String(o[f]).replace(',','.'));if(!isFinite(n))e.erros.push(`${f==='lat'?'Latitude':'Longitude'} inválida.`);else c[f]=String(n)}}
+  c.resp={...(c.resp||{})};if(impStr(o.respNome))c.resp.nome=impStr(o.respNome);if(impStr(o.respTel))c.resp.tel=impStr(o.respTel);if(impStr(o.respEmail))c.resp.email=impStr(o.respEmail);
+  e.c=c;entries.set(k,e);R.contratos.push(e)});
+ const alvo=(nome,linha)=>{const k=NRM(nome);if(!k)return {erro:'Nome do condomínio vazio.'};if(entries.has(k)){const e=entries.get(k);return e.acao==='erro'?{erro:'O contrato desta linha tem erro na aba Contratos.'}:{e}}
+  const ex=porNome.get(k);if(!ex)return {erro:'Condomínio não encontrado na aba Contratos nem no sistema.'};
+  const e={linha:'—',nome:ex.nome,erros:[],avisos:['Só escopo/materiais atualizados.'],id:ex.id,acao:'atualizar',c:clone(ex),soLista:true};entries.set(k,e);R.contratos.push(e);return {e}};
+ const listas=new Map();
+ (abas.escopo||[]).forEach(o=>{const it={linha:o._linha,contrato:impStr(o.contrato),funcao:impStr(o.funcao),qtd:impStr(o.qtd),erros:[],avisos:[]};const a=alvo(it.contrato);
+  if(a.erro)it.erros.push(a.erro);if(!it.funcao)it.erros.push('Função vazia.');const q=num(o.qtd);if(!(q>0))it.erros.push('Quantidade deve ser maior que zero.');
+  if(!it.erros.length){const f=addFn(it.funcao);if(!fnSet.has(NRM(f)))it.avisos.push('Função nova: será adicionada à lista.');const L=listas.get(a.e)||{escopo:[],itens:[]};L.escopo.push({funcao:f,qtd:String(q),escala:impStr(o.escala),horario:impStr(o.horario)});listas.set(a.e,L);it.acao='ok'}else it.acao='erro';R.escopo.push(it)});
+ (abas.itens||[]).forEach(o=>{const it={linha:o._linha,contrato:impStr(o.contrato),item:impStr(o.item),qtd:impStr(o.qtd),erros:[],avisos:[]};const a=alvo(it.contrato);
+  if(a.erro)it.erros.push(a.erro);if(!it.item)it.erros.push('Item vazio.');
+  if(!it.erros.length){const L=listas.get(a.e)||{escopo:[],itens:[]};L.itens.push({item:it.item,tipo:impTipoItem(o.tipo),qtd:String(num(o.qtd)||1),un:impStr(o.un)||'un'});listas.set(a.e,L);it.acao='ok'}else it.acao='erro';R.itens.push(it)});
+ for(const [e,L] of listas){if(L.escopo.length)e.c.escopo=L.escopo;if(L.itens.length)e.c.itens=L.itens}
+ /* validação final de cada contrato (mesmas regras do cadastro manual) */
+ R.contratos.forEach(e=>{if(e.acao==='erro')return;const c=e.c,m=[];
+  [['razao','Razão social'],['endereco','Endereço'],['inicio','Início da vigência']].forEach(([k,l])=>{if(!String(c[k]||'').trim())m.push(l+' é obrigatório.')});
+  if(!cnpjOK(c.cnpj))m.push('CNPJ é obrigatório e precisa ser válido.');if(String(c.profissionais??'')==='')m.push('Informe os profissionais vinculados.');
+  if(!(c.escopo||[]).some(x=>num(x.qtd)>0))m.push('Inclua ao menos uma função na aba Escopo.');
+  if(!String(c.resp?.nome||'').trim())m.push('Informe o responsável.');if(!String(c.resp?.tel||'').trim())m.push('Informe o telefone do responsável.');if(!/^\S+@\S+\.\S+$/.test(String(c.resp?.email||'')))m.push('Informe um e-mail válido do responsável.');
+  if(m.length){e.erros.push(...m);e.acao='erro'}
+  const L=listas.get(e);if(L&&!e.soLista){if(L.escopo.length)e.avisos.push(`Escopo: ${L.escopo.length} função(ões).`);if(L.itens.length)e.avisos.push(`Materiais: ${L.itens.length} item(ns).`)}});
+ R.escopo.forEach(it=>{if(it.acao==='ok'){const e=entries.get(NRM(it.contrato));if(e&&e.acao==='erro'){it.acao='erro';it.erros.push('O contrato tem erro; corrija na aba Contratos.')}}});
+ R.itens.forEach(it=>{if(it.acao==='ok'){const e=entries.get(NRM(it.contrato));if(e&&e.acao==='erro'){it.acao='erro';it.erros.push('O contrato tem erro; corrija na aba Contratos.')}}});
+ /* usuários (somente versão com login próprio) */
+ if(impUsers()){const porLogin=new Map(Object.entries(users).filter(([,u])=>!u.substituidoPor&&u.login).map(([id,u])=>[u.login,id])),vistos=new Set();
+  const ctNome=new Map([...contracts.map(c=>[NRM(c.nome),c.id]),...R.contratos.filter(e=>e.acao!=='erro').map(e=>[NRM(e.c.nome),e.id])]);
+  (abas.usuarios||[]).forEach(o=>{const l=String(impStr(o.login)).toLowerCase(),u={linha:o._linha,nome:impStr(o.nome),login:l,erros:[],avisos:[]};
+   if(!u.nome)u.erros.push('Nome vazio.');if(!/^[a-z0-9._-]{3,40}$/.test(l))u.erros.push('Usuário inválido: 3 a 40 letras minúsculas, números, ponto, hífen ou sublinhado.');
+   if(vistos.has(l))u.erros.push('Usuário repetido na planilha.');vistos.add(l);
+   const p=impPapel(o.papel);if(p===null||(!p&&!porLogin.has(l)))u.erros.push('Perfil deve ser Master, Supervisor ou Colaborador.');u.papel=p||'';
+   u.cargo=impStr(o.cargo);u.tel=impStr(o.tel);
+   const cs=String(impStr(o.contratos)).split(/[;\n]+/).map(s=>s.trim()).filter(Boolean);u.temContratos=!!cs.length;u.contratos=[];const nf=[];cs.forEach(n=>{const id=ctNome.get(NRM(n));if(id)u.contratos.push(id);else nf.push(n)});if(nf.length)u.avisos.push('Contratos não encontrados (ignorados): '+nf.join(', '));
+   u.id=porLogin.get(l)||'';const sn=impStr(o.senha);
+   if(!u.id){if(sn&&String(sn).length<6)u.erros.push('Senha provisória precisa ter 6 caracteres ou mais (ou deixe vazia para gerar).');u.senha=sn?String(sn):gerarSenhaImp();u.senhaGerada=!sn}else if(sn)u.avisos.push('Usuário já existe: a senha não é alterada pela planilha.');
+   u.acao=u.erros.length?'erro':(u.id?'atualizar':'novo');R.usuarios.push(u)})}
+ R.fnNovas=[...fnNovas.values()];return R}
+const gerarSenhaImp=()=>{const a='abcdefghjkmnpqrstuvwxyz23456789',r=new Uint32Array(8);crypto.getRandomValues(r);return [...r].map(x=>a[x%a.length]).join('')};
+const IMP_CHIP={novo:'<span class="chip ok">Novo</span>',atualizar:'<span class="chip emp">Atualizar</span>',existe:'<span class="chip">Já existe</span>',ok:'<span class="chip ok">Incluir</span>',erro:'<span class="chip no">Erro</span>'};
+function impObs(x,vazio){return [...(x.erros||[]).map(t=>`<div style="color:var(--magI)">${esc(t)}</div>`),...(x.avisos||[]).map(t=>`<div class="muted">${esc(t)}</div>`)].join('')||(vazio?'':'<span class="muted">—</span>')}
+function impTotais(R){const c=a=>R[a].filter(x=>x.acao!=='erro'&&x.acao!=='existe').length,e=a=>R[a].filter(x=>x.acao==='erro').length;
+ return {ok:c('contratos')+c('funcoes')+c('usuarios'),err:['contratos','escopo','itens','funcoes','usuarios'].reduce((s,a)=>s+e(a),0)}}
+function impSheet(){const R=S.imp,tab=S.impTab,T=impTotais(R);
+ const abas=['contratos','escopo','itens','funcoes',...(impUsers()?['usuarios']:[])].filter(k=>R[k].length||k==='contratos');
+ const cnt=k=>{const a=R[k];const n=a.filter(x=>x.acao==='novo'||x.acao==='ok').length,u=a.filter(x=>x.acao==='atualizar').length,e=a.filter(x=>x.acao==='erro').length;return `${a.length}${e?` · ${e} erro(s)`:''}`};
+ const tbl=(h,rows)=>`<div class="scroll"><table class="stack"><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows||`<tr><td colspan="${h.length}" class="muted">Nada nesta aba.</td></tr>`}</tbody></table></div>`;
+ let body='';
+ if(tab==='contratos')body=tbl(['Linha','Ação','Condomínio','Empresa','Observações'],R.contratos.map(e=>`<tr><td data-l="Linha">${esc(e.linha)}</td><td data-l="Ação">${IMP_CHIP[e.acao]}</td><td data-l="Condomínio">${esc(e.nome)}</td><td data-l="Empresa">${esc(e.c?.empresa||'')}</td><td data-l="Observações">${impObs(e)}</td></tr>`).join(''));
+ if(tab==='escopo')body=tbl(['Linha','Ação','Condomínio','Função','Qtd','Observações'],R.escopo.map(x=>`<tr><td data-l="Linha">${x.linha}</td><td data-l="Ação">${IMP_CHIP[x.acao]}</td><td data-l="Condomínio">${esc(x.contrato)}</td><td data-l="Função">${esc(x.funcao)}</td><td data-l="Qtd">${esc(x.qtd)}</td><td data-l="Observações">${impObs(x)}</td></tr>`).join(''));
+ if(tab==='itens')body=tbl(['Linha','Ação','Condomínio','Item','Qtd','Observações'],R.itens.map(x=>`<tr><td data-l="Linha">${x.linha}</td><td data-l="Ação">${IMP_CHIP[x.acao]}</td><td data-l="Condomínio">${esc(x.contrato)}</td><td data-l="Item">${esc(x.item)}</td><td data-l="Qtd">${esc(x.qtd)}</td><td data-l="Observações">${impObs(x)}</td></tr>`).join(''));
+ if(tab==='funcoes')body=tbl(['Linha','Ação','Função','Observações'],R.funcoes.map(x=>`<tr><td data-l="Linha">${x.linha}</td><td data-l="Ação">${IMP_CHIP[x.acao]}</td><td data-l="Função">${esc(x.funcao)}</td><td data-l="Observações">${impObs(x)}</td></tr>`).join(''));
+ if(tab==='usuarios')body=tbl(['Linha','Ação','Nome','Usuário','Perfil','Observações'],R.usuarios.map(x=>`<tr><td data-l="Linha">${x.linha}</td><td data-l="Ação">${IMP_CHIP[x.acao]}</td><td data-l="Nome">${esc(x.nome)}</td><td data-l="Usuário">${esc(x.login)}</td><td data-l="Perfil">${esc(PAPEIS[x.papel]||'—')}</td><td data-l="Observações">${x.acao==='novo'?`<div class="muted">${x.senhaGerada?'Senha provisória será gerada.':'Senha provisória da planilha.'}</div>`:''}${impObs(x,x.acao==='novo')}</td></tr>`).join(''));
+ $('#sheetBody').innerHTML=`<div class="sh-h"><div><h2>Importar planilha</h2><p class="muted small" style="margin:4px 0 0">Arquivo: <strong>${esc(R.arquivo)}</strong>. Confira antes de importar: nada é salvo até você confirmar.</p></div><button class="x" data-act="fechar" aria-label="Fechar">×</button></div>
+ <div class="row" style="margin-bottom:6px"><span class="chip ok">${T.ok} cadastro(s) para salvar</span>${T.err?`<span class="chip no">${T.err} linha(s) com erro serão ignoradas</span>`:''}${R.fnNovas.length?`<span class="chip emp">${R.fnNovas.length} função(ões) nova(s)</span>`:''}</div>
+ ${R.ign.length?`<p class="muted small">Abas não reconhecidas (ignoradas): ${esc(R.ign.join(', '))}.</p>`:''}
+ <div class="subtabs">${abas.map(k=>`<button data-imptab="${k}" aria-pressed="${k===tab}">${IMP_ABAS[k]} (${cnt(k)})</button>`).join('')}</div>${body}
+ <div class="row" style="margin-top:16px"><button class="btn p" data-act="impAplicar" ${T.ok?'':'disabled'}>Importar ${T.ok} cadastro(s)</button><button class="btn" data-act="fechar">Cancelar</button></div>`;
+ $('#sheet').hidden=false}
+async function impAplicar(btn){const R=S.imp;if(!R||S.impRodando)return;S.impRodando=true;btn.disabled=true;
+ const res={ok:0,falhas:[],creds:[]};const passo=t=>{btn.textContent=t};
+ try{
+  if(R.fnNovas.length){passo('Salvando funções…');try{const base=(cfg.funcoes&&cfg.funcoes.length)?cfg.funcoes:FUNCOES_PAD,u=[...new Set([...base,...R.fnNovas])].sort((a,b)=>a.localeCompare(b,'pt-BR'));await db.doc('cadastros/config').set({...clone(cfg),funcoes:u});res.ok+=R.funcoes.filter(x=>x.acao==='novo').length}catch(e){res.falhas.push('Funções: não foi possível salvar.')}}
+  const cts=R.contratos.filter(e=>e.acao!=='erro');let i=0;
+  for(const e of cts){i++;passo(`Salvando contratos ${i} de ${cts.length}…`);const o={...clone(e.c),atualizadoEm:Date.now()};delete o.id;o.escopo=(o.escopo||[]).filter(x=>num(x.qtd)>0);o.itens=(o.itens||[]).filter(x=>String(x.item||'').trim());
+   try{await db.doc('cadastros/geral/contratos/'+e.id).set(o);res.ok++}catch(err){res.falhas.push(`Contrato ${e.nome}: ${err?.code==='invalid_argument'?'sem permissão':'falha ao salvar'}.`)}}
+  if(impUsers()){const us=R.usuarios.filter(u=>u.acao!=='erro');i=0;
+   for(const u of us){i++;passo(`Salvando usuários ${i} de ${us.length}…`);
+    try{if(u.acao==='novo'){const id=await fbConta.criar(u.login,u.senha);if(users[id]&&!users[id].substituidoPor)throw {code:'jaCadastrado'};
+      await db.doc('usuarios/'+id).set({login:u.login,nome:u.nome,tel:u.tel,papel:u.papel,cargo:u.cargo,ativo:true,contratos:u.papel==='master'?[]:u.contratos,trocarSenha:true,atualizadoEm:Date.now()});res.creds.push({nome:u.nome,login:u.login,senha:u.senha});res.ok++}
+     else{const d={nome:u.nome,atualizadoEm:Date.now()};if(u.papel)d.papel=u.papel;if(u.cargo)d.cargo=u.cargo;if(u.tel)d.tel=u.tel;if(u.temContratos)d.contratos=u.contratos;await db.doc('usuarios/'+u.id).set(d,{merge:true});res.ok++}}
+    catch(err){res.falhas.push(`Usuário ${u.login}: ${err?.code==='jaCadastrado'?'já cadastrado':window.fbErroMsg?fbErroMsg(err):'falha ao salvar'}`)}}}
+ }finally{S.impRodando=false}
+ S.impRes=res;S.imp=null;impResultado()}
+function impCredTxt(cs){return `Gestão Operacional — Gradual & Corin\nLink: ${location.origin+location.pathname}\n\n`+cs.map(c=>`${c.nome}\nUsuário: ${c.login}\nSenha provisória: ${c.senha}`).join('\n\n')+'\n\nNo primeiro acesso, o app pede para criar uma senha nova.'}
+function impResultado(){const r=S.impRes;
+ $('#sheetBody').innerHTML=`<div class="sh-h"><div><h2>Importação concluída</h2><p class="muted small" style="margin:4px 0 0">${r.ok} cadastro(s) salvo(s)${r.falhas.length?` · ${r.falhas.length} falha(s)`:''}.</p></div><button class="x" data-act="fechar" aria-label="Fechar">×</button></div>
+ ${r.falhas.length?`<div class="errs"><strong>Não foram salvos:</strong><ul>${r.falhas.map(f=>`<li>${esc(f)}</li>`).join('')}</ul></div>`:''}
+ ${r.creds.length?`<div class="pan" style="margin:0 0 14px;background:var(--card-2)"><h3>Acessos criados (${r.creds.length})</h3><p class="muted small" style="margin:6px 0 10px">As senhas provisórias não ficam salvas no app. Copie ou baixe agora e entregue a cada pessoa.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Nome</th><th>Usuário</th><th>Senha provisória</th></tr></thead><tbody>${r.creds.map(c=>`<tr><td data-l="Nome">${esc(c.nome)}</td><td data-l="Usuário">${esc(c.login)}</td><td data-l="Senha"><strong>${esc(c.senha)}</strong></td></tr>`).join('')}</tbody></table></div>
+  <div class="row" style="margin-top:12px"><button class="btn p" data-act="impCopiar">Copiar acessos</button><button class="btn" data-act="impBaixarAcessos">Baixar planilha de acessos</button></div></div>`:''}
+ <div class="row"><button class="btn ${r.creds.length?'':'p'}" data-act="fechar">Concluir</button></div>`;$('#sheet').hidden=false}
+async function impSalvarXLSX(X,wb,filename){const data=X.write(wb,{bookType:'xlsx',type:'array'});if(!dl){toast('Este acesso não permite baixar arquivos.');return}try{await dl.save({filename,data});toast('Planilha pronta.')}catch(e){saveErr(e)}}
+function impAba(X,cols,rows,larg){const ws=X.utils.aoa_to_sheet([cols,...rows]);ws['!cols']=cols.map((c,i)=>({wch:Math.max(larg?.[i]||0,String(c).length+2,...rows.slice(0,200).map(r=>String(r[i]??'').length+1).map(n=>Math.min(n,48)))}));ws['!autofilter']={ref:X.utils.encode_range({s:{r:0,c:0},e:{r:Math.max(rows.length,1),c:cols.length-1}})};return ws}
+async function impModelo(){let X;try{toast('Montando a planilha…');X=await loadXLSX()}catch(e){toast('Não foi possível carregar o gerador de planilhas. Verifique a internet.');return}
+ const wb=X.utils.book_new(),L=k=>IMP_COLS[k].map(c=>c[1]),cs=[...contracts].sort(byName),fd=d=>d?fmtD(d):'';
+ const inst=[['Planilha de cadastro — Gestão Operacional (Gradual & Corin)'],[''],['Como usar'],
+  ['1. Preencha as abas abaixo. Colunas com * são obrigatórias para cadastros novos.'],
+  ['2. A planilha já vem com os cadastros atuais: altere o que precisar e inclua novas linhas.'],
+  ['3. No app, em Cadastros, toque em "Importar planilha" e escolha este arquivo.'],
+  ['4. O app mostra uma prévia (novo, atualizar ou erro). Nada é salvo até você confirmar.'],[''],
+  ['Contratos','Um condomínio por linha. Empresa: Gradual ou CORIN. Datas no formato dd/mm/aaaa. O contrato é reconhecido pelo nome (ou CNPJ) para atualizar.'],
+  ['Escopo','Uma função por linha, com o nome do condomínio igual ao da aba Contratos. Se o condomínio aparecer aqui, o escopo dele é substituído pelo da planilha.'],
+  ['Materiais','Um item por linha. Tipo: Material, Equipamento ou EPI. Se o condomínio aparecer aqui, os materiais dele são substituídos pelos da planilha.'],
+  ['Funções','Lista de funções usadas no escopo. Funções novas do escopo também entram sozinhas.'],
+  ...(impUsers()?[['Usuários','Um usuário por linha. Perfil: Master, Supervisor ou Colaborador. Senha provisória: deixe vazia para o app gerar. Contratos: nomes separados por ponto e vírgula (;). Usuários que já existem têm nome, perfil, cargo, telefone e contratos atualizados; a senha não muda.']]:[]),
+  [''],['Regras do cadastro de contratos: razão social, CNPJ válido, endereço, início da vigência, profissionais vinculados, ao menos uma função no escopo e responsável com telefone e e-mail.']];
+ const wi=X.utils.aoa_to_sheet(inst);wi['!cols']=[{wch:16},{wch:110}];X.utils.book_append_sheet(wb,wi,'Instruções');
+ X.utils.book_append_sheet(wb,impAba(X,L('contratos'),cs.map(c=>[c.empresa||'',c.nome||'',c.razao||'',c.cnpj||'',c.endereco||'',fd(c.inicio),fd(c.fim),c.profissionais??'',c.resp?.nome||'',c.resp?.tel||'',c.resp?.email||'',c.lat||'',c.lng||'',c.obs||''])),'Contratos');
+ X.utils.book_append_sheet(wb,impAba(X,L('escopo'),cs.flatMap(c=>(c.escopo||[]).map(e=>[c.nome,e.funcao||'',num(e.qtd)||'',e.escala||'',e.horario||'']))),'Escopo');
+ X.utils.book_append_sheet(wb,impAba(X,L('itens'),cs.flatMap(c=>(c.itens||[]).map(e=>[c.nome,e.item||'',e.tipo||'Material',num(e.qtd)||'',e.un||'un']))),'Materiais');
+ X.utils.book_append_sheet(wb,impAba(X,L('funcoes'),funcoes().map(f=>[f])),'Funções');
+ if(impUsers())X.utils.book_append_sheet(wb,impAba(X,L('usuarios'),Object.values(users).filter(u=>!u.substituidoPor&&u.login).sort(byName).map(u=>[u.nome||'',u.login,'',PAPEIS[u.papel]||'',u.cargo||'',u.tel||'',(u.contratos||[]).map(id=>ct(id)?.nome).filter(Boolean).join('; ')])),'Usuários');
+ await impSalvarXLSX(X,wb,`cadastros-gestao-operacional-${today()}.xlsx`)}
+async function impBaixarAcessos(){const r=S.impRes;if(!r?.creds?.length)return;let X;try{X=await loadXLSX()}catch(e){toast('Não foi possível gerar a planilha.');return}
+ const wb=X.utils.book_new();X.utils.book_append_sheet(wb,impAba(X,['Nome','Usuário','Senha provisória','Link'],r.creds.map(c=>[c.nome,c.login,c.senha,location.origin+location.pathname])),'Acessos');await impSalvarXLSX(X,wb,`acessos-criados-${today()}.xlsx`)}
+const impBar=()=>`<div class="row imp-bar"><button type="button" class="btn" data-act="impModelo">Baixar planilha de cadastro</button><label class="btn p filebtn">Importar planilha<input type="file" accept=".xlsx,.xls,.csv" data-impfile aria-label="Importar planilha de cadastro"></label></div>`;
 
 /* ---------- PAINEL: indicadores, metas, relatórios ---------- */
 const MESES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
@@ -1298,6 +1479,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,a,[data-o
  if(D.ocst){db.doc('registros/'+D.ocst).update({det:{status:$('#ocSt').value}}).then(()=>{toast('Status atualizado.');closeSheet()}).catch(()=>toast('Não foi possível atualizar.'));return}
  if(D.ct!=null&&t.tagName==='BUTTON'){editCt(D.ct);return}
  if(D.delct){if(D.sure){db.doc('cadastros/geral/contratos/'+D.delct).delete().then(()=>{toast('Contrato excluído.');closeSheet()}).catch(()=>toast('Não foi possível excluir.'))}else{D.sure='1';t.textContent='Confirmar exclusão'}return}
+ if(D.imptab){S.impTab=D.imptab;impSheet();return}
  if(D.sub){S.sub=D.sub;if(D.sub==='empresas')S.empEdit=null;vCont();return}
  if(D.psub){S.psub=D.psub;vPainel();return}
  if(D.dpdf){pdfDash(D.dpdf);return}
@@ -1330,6 +1512,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,a,[data-o
   novoUser:()=>{S.uEdit={id:'',novo:true,papel:'supervisor',nome:'',tel:'',contratos:[],ativo:true};userSheet()},
   delUser:()=>{if(!t.dataset.sure){t.dataset.sure='1';t.textContent='Confirmar remoção';return}db.doc('usuarios/'+S.uEdit.id).delete().then(()=>{toast('Acesso removido.');closeSheet()}).catch(()=>toast('Não foi possível remover.'))},
   sairTeste:()=>{S.as=null;S.draft=null;go('usuarios')},
+  impModelo:()=>impModelo(),impAplicar:()=>impAplicar(t),impBaixarAcessos:()=>impBaixarAcessos(),
+  impCopiar:()=>{navigator.clipboard.writeText(impCredTxt(S.impRes?.creds||[])).then(()=>toast('Acessos copiados.')).catch(()=>toast('Não foi possível copiar.'))},
   padraoCk:()=>{$('#ckC').value=CHECK_PAD.CORIN.join('\n');$('#ckG').value=CHECK_PAD.Gradual.join('\n');toast('Modelos padrão carregados — toque em Salvar checklists.')},
   saveCk:()=>{const n=clone(cfg)||{};n.checklists={CORIN:$('#ckC').value.split('\n').map(s=>s.trim()).filter(Boolean),Gradual:$('#ckG').value.split('\n').map(s=>s.trim()).filter(Boolean)};db.doc('cadastros/config').set(n).then(()=>toast('Checklists salvos.')).catch(()=>toast('Falha ao salvar.'))}
  }[act]||(()=>{}))()});
@@ -1356,6 +1540,7 @@ document.addEventListener('change',e=>{const el=e.target;
  if(el.dataset?.d){S.dash[el.dataset.d]=el.value||S.dash[el.dataset.d];if(S.psub==='metas')vMetas();else vDash();return}
  if(el.dataset?.mu){S.metaU=el.value;vMetas();return}
  if(el.dataset?.mm){S.metaModo=el.value;vMetas();return}
+ if(el.matches('[data-impfile]')&&el.files?.length){impLer(el.files[0]);el.value='';return}
  if(el.matches('[data-ckfile]')&&el.files?.length){addFiles([...el.files],+el.dataset.ckfile);el.value='';return}
  if(el.matches('[data-file]')&&el.files?.length){addFiles([...el.files]);el.value='';return}
  if(el.dataset?.ce==='escopo'||(el.dataset?.ce||'').match(/^escopo\.\d+\.qtd$/)){ctSheet();return}

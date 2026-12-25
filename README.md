@@ -25,6 +25,18 @@ Login, usuários e dados ficam em um **projeto Firebase exclusivo** deste sistem
 - **Bloquear:** desmarque **Acesso ativo** na ficha do usuário.
 - A lista mostra a situação de cada pessoa: ativa ou bloqueada, ainda com senha provisória e o último acesso.
 
+## Cadastro por planilha
+
+Em **Cadastros** (e em **Gerência › Usuários**):
+
+1. **Baixar planilha de cadastro** — gera um .xlsx com as abas *Instruções*, *Contratos*, *Escopo*, *Materiais*, *Funções* e *Usuários*, já preenchido com os cadastros atuais.
+2. Edite as linhas ou inclua novas (colunas com * são obrigatórias para cadastros novos).
+3. **Importar planilha** — o app mostra uma prévia de cada linha (**Novo**, **Atualizar** ou **Erro**, com o motivo). Nada é salvo até você confirmar; linhas com erro são ignoradas.
+
+- Contratos são reconhecidos pelo nome do condomínio (ou CNPJ). Se um condomínio aparece em *Escopo* ou *Materiais*, a lista dele é substituída pela da planilha.
+- Funções novas usadas no escopo entram sozinhas na lista de funções.
+- Usuários novos recebem a senha provisória da planilha ou uma gerada pelo app; no fim, o app mostra os acessos criados para **copiar** ou **baixar**. Usuários existentes têm nome, perfil, cargo, telefone e contratos atualizados; a senha não muda.
+
 ## Onde ficam os dados
 
 | Coleção | Conteúdo |
