@@ -312,6 +312,7 @@ details summary{cursor:pointer;font-weight:500;min-height:28px;color:var(--navy-
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 /* ===== escala tipográfica e espaçamento (computador) ===== */
+#top{flex-wrap:nowrap}#top .ttl{flex:1;min-width:0}#top .ttl b,#top .ttl small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 body{font-size:14px;line-height:1.5}
 h1{font-size:24px;letter-spacing:-.2px}
 #view>h1+p,#view>.row+p.muted{margin:4px 0 18px}
@@ -352,7 +353,7 @@ dl.kv{font-size:13.5px;gap:8px 18px}
 /* ===== escala tipográfica e espaçamento (celular) ===== */
 @media(max-width:820px){
  body{font-size:15px}
- #view h1:not(.pan h1){display:none}
+ #view h1:not(.pan h1),.dk{display:none}
  #view>h1+p,#view>.row+p.muted{margin:0 0 16px;font-size:14px}
  #view>.row:first-child{justify-content:flex-end;margin-bottom:12px}
  .pan{padding:16px;margin-bottom:12px}
@@ -547,7 +548,7 @@ const IC={
 const NIC={inicio:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',registros:'<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',validar:'<path d="M20 6L9 17l-5-5"/>',solicitacoes:'<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4"/>',relatorios:'<path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/>',painel:'<path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/>',contratos:'<path d="M5 21V4a1 1 0 0 1 1-1h8l5 5v13zM14 3v5h5M9 13h6M9 17h6"/>'};
 const TIPOS={vistoria:{n:'Vistoria / visita',d:'Check-in por GPS, efetivo, material e checklist'},ocorrencia:{n:'Ocorrência',d:'Fato no posto, fotos e assinaturas'},extra:{n:'Evento extra',d:'Serviço excepcional ou sazonal'},solicitacao:{n:'Solicitação',d:'Material, equipamento, EPI ou demanda'}};
 const PAPEIS={master:'Master',supervisor:'Supervisor',colaborador:'Colaborador'};
-const EMPRESAS={Gradual:'Gradual Terceirização Ltda',CORIN:'CORIN Vigilância Patrimonial Ltda'};
+const EMPRESAS={Gradual:'Gradual Terceirização Ltda',CORIN:'CORIN Vigilância Patrimonial Ltda'};const EMPC={Gradual:'Gradual Terceirização',CORIN:'CORIN Vigilância'};
 const FUNCOES_PAD=['Aux. serviços gerais','Encarregado','Jardineiro','Portaria diurna','Portaria noturna','Recepcionista','Ronda','Supervisor','Vigilante','Zelador'];
 const funcoes=()=>{const b=(cfg.funcoes&&cfg.funcoes.length)?cfg.funcoes:FUNCOES_PAD;const u=new Set(b);contracts.forEach(c=>(c.escopo||[]).forEach(e=>{if(e.funcao)u.add(e.funcao)}));return [...u].sort((a,b)=>a.localeCompare(b,'pt-BR'))};
 const CARGOS=['Coordenador','Fiscal','Gerente','Supervisor'];
@@ -637,9 +638,9 @@ function chrome(){const p=papel(),nav=NAV[p]||[];
  const bi=(r,l)=>`<a href="#${r}" data-r="${r}" class="${r===S.route?'on':''}" aria-current="${r===S.route?'page':'false'}"><svg viewBox="0 0 24 24">${NIC[r]}</svg><span>${l}</span></a>`;
  bn.hidden=bh;document.body.classList.toggle('bn',!bh);
  if(!bh)bn.innerHTML=bi('inicio','Início')+bi('registros','Registros')+`<button type="button" class="bnew" data-act="novo" aria-label="Novo registro"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Novo</span></button>`+(third?bi(third[0],third[1]):'')+`<button type="button" id="bmenu" aria-label="Abrir menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button>`;
- const TT={inicio:isMaster()?'Painel do Master':'Minha carteira',novo:S.draft?TIPOS[S.draft.tipo]?.n:'Novo registro',registros:'Registros',validar:'Verificação do Master',solicitacoes:'Solicitações',painel:'Painel de indicadores',contratos:isMaster()?'Cadastros':'Contratos da carteira'};
+ const TT={inicio:S.emp==='todas'?'Grupo consolidado':(EMPC[S.emp]||empNome(S.emp)),novo:S.draft?TIPOS[S.draft.tipo]?.n:'Novo registro',registros:'Registros',validar:'Verificação do Master',solicitacoes:'Solicitações',painel:'Painel de indicadores',contratos:isMaster()?'Cadastros':'Contratos da carteira'};
  $('#pgTitle').textContent=p?(TT[S.route]||'Gestão Operacional'):'Gestão Operacional';
- $('#pgSub').textContent=(S.emp==='todas'?'Grupo consolidado · Gradual e Corin':empNome(S.emp))+(p?' · '+PAPEIS[p]:'');
+ $('#pgSub').textContent=p&&S.route==='inicio'?(S.emp==='todas'?'Gradual e Corin':'Gestão operacional'):(S.emp==='todas'?'Grupo consolidado · Gradual e Corin':(EMPC[S.emp]||empNome(S.emp)));
  const n=myName();$('#who').innerHTML=`<button class="tag" data-act="conta" type="button" style="cursor:pointer" title="Minha conta">${esc((n||(window.fbConta?fbConta.login():'')||'Minha conta').split(' ')[0])}${p?' · '+esc(PAPEIS[p]):''}</button>`;
  const tb=$('#testbar');tb.hidden=!S.as;if(S.as)tb.innerHTML=`Modo de teste: você está vendo o app como ${esc(PAPEIS[S.as])}<button data-act="sairTeste">Voltar ao Master</button>`}
 function render(force){
@@ -674,7 +675,7 @@ function vInicio(){
  const cs=contratos(),vis=rs.filter(r=>r.tipo==='vistoria');
  const semVisita=cs.filter(c=>!vis.some(r=>r.contratoId===c.id&&r.data>=daysAgo(29)));
  const d=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
- $('#view').innerHTML=`<h1>${M?'Painel do Master':'Minha carteira'}</h1><p class="muted" style="margin:6px 0 0">${esc(d.charAt(0).toUpperCase()+d.slice(1))} · ${cs.length} contrato(s)${M?'':' vinculados a você'}</p>
+ $('#view').innerHTML=`<h1>${esc(S.emp==='todas'?'Grupo consolidado':(EMPC[S.emp]||empNome(S.emp)))}</h1><p class="muted" style="margin:6px 0 0">${S.emp==='todas'?'<span class="dk">Gradual e Corin · </span>':''}${esc(d.charAt(0).toUpperCase()+d.slice(1))} · ${cs.length} contrato(s)${M?'':' vinculados a você'}</p>
  ${!cs.length?`<div class="pan" style="margin-top:16px"><h3>Nenhum contrato ${M?'cadastrado':'na sua carteira'}${S.emp!=='todas'?' para '+esc(S.emp):''}</h3><p class="muted">${M?'Cadastre os contratos e vincule os supervisores em Cadastros.':'Peça ao Master para vincular contratos ao seu usuário.'}</p>${M?'<a class="btn p" href="#contratos">Abrir cadastros</a>':''}</div>`:''}
  ${qaHTML()}
  <div class="kpis">
