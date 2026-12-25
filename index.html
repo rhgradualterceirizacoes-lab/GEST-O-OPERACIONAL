@@ -2,12 +2,19 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<script>document.documentElement.dataset.theme='dark'</script>
+<meta name="color-scheme" content="dark">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Gestão Operacional</title>
-<meta name="theme-color" content="#0A2D5E">
+<meta name="theme-color" content="#061730">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Gestão Op.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
@@ -354,6 +361,10 @@ dl.kv{font-size:13.5px;gap:8px 18px}
 }
 @media(max-width:600px){.g1m{grid-template-columns:1fr!important}}
 .imp-bar{margin:12px 0 4px}
+.inst{margin:0 10px 14px;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border:1px dashed rgba(255,255,255,.28);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:13px;font-weight:500;cursor:pointer;min-height:42px}
+.inst:hover{background:rgba(255,255,255,.12)}.inst[hidden]{display:none}
+body.collapsed .inst span{display:none}body.collapsed .inst{justify-content:center}
+@media(max-width:820px){body.collapsed .inst span{display:inline}}
 .sheet-card .stack td>div{line-height:1.4}
 /* ===== escala tipográfica e espaçamento (celular) ===== */
 @media(max-width:820px){
@@ -398,6 +409,7 @@ dl.kv{font-size:13.5px;gap:8px 18px}
   </div>
   <div class="side-emp"><label for="selEmpM">Empresa</label><select id="selEmpM"><option value="todas">Todas as empresas</option><option value="Gradual">Gradual Terceirização</option><option value="CORIN">CORIN Vigilância</option></select></div>
   <nav id="tabs"></nav>
+  <button type="button" id="instBtn" class="inst" hidden><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Instalar aplicativo</span></button>
  </aside>
  <div id="scrim"></div>
  <main id="main">
@@ -408,7 +420,6 @@ dl.kv{font-size:13.5px;gap:8px 18px}
    <div class="ttl"><b id="pgTitle">Gestão Operacional</b><small id="pgSub"></small></div>
    <div class="gf">
     <select id="selEmp" aria-label="Empresa"><option value="todas">Todas as empresas</option><option value="Gradual">Gradual Terceirização</option><option value="CORIN">CORIN Vigilância</option></select>
-    <button class="btn ic" id="themeBtn" type="button" aria-label="Modo claro ou escuro"></button>
     <span class="who" id="who"></span>
     <button class="fab" data-act="novo" id="fab" type="button" hidden><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Novo registro</button>
    </div>
@@ -431,17 +442,17 @@ dl.kv{font-size:13.5px;gap:8px 18px}
 <style>
 #login{position:fixed;inset:0;z-index:500;background:radial-gradient(1200px 600px at 20% 0%,#1D4C86 0%,transparent 60%),linear-gradient(160deg,#0A2D5E 0%,#061A38 100%);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
 #login[hidden]{display:none}
-.lg-card{background:#fff;color:#1b2433;width:min(400px,100%);border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.35);padding:26px 24px;display:grid;gap:14px}
-.lg-logos{display:flex;gap:14px;align-items:center;justify-content:center;height:52px;background:#0A2D5E;border-radius:12px;padding:8px}
+.lg-card{background:#0C2242;color:#e6ebf3;border:1px solid #1E3A63;width:min(400px,100%);border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.35);padding:26px 24px;display:grid;gap:14px}
+.lg-logos{display:flex;gap:14px;align-items:center;justify-content:center;height:52px;background:#061730;border-radius:12px;padding:8px}
 .lg-logos img{max-height:40px;max-width:45%;object-fit:contain;filter:brightness(0) invert(1)}
-.lg-card h1{font-size:19px;color:#0A2D5E;text-align:center;margin:2px 0 0}
-.lg-card p{margin:0;font-size:12.5px;color:#5b6676;text-align:center}
-.lg-card label{display:grid;gap:4px;font-size:11.5px;color:#5b6676;font-weight:500}
-.lg-card input{width:100%;border:1px solid #DEE2E6;border-radius:8px;padding:9px 10px;font:inherit;font-size:15px;color:#1b2433;background:#fff;min-height:42px}
+.lg-card h1{font-size:19px;color:#e6ebf3;text-align:center;margin:2px 0 0}
+.lg-card p{margin:0;font-size:13px;color:#9aa7bb;text-align:center}
+.lg-card label{display:grid;gap:6px;font-size:13px;color:#9aa7bb;font-weight:500}
+.lg-card input{width:100%;border:1px solid #1E3A63;border-radius:8px;padding:10px 12px;font:inherit;font-size:16px;color:#e6ebf3;background:#102A50;min-height:46px}
 .lg-card input:focus{outline:none;border-color:#2C8790;box-shadow:0 0 0 3px rgba(15,90,97,.15)}
-.lg-card button{border:0;border-radius:8px;background:#0F5A61;color:#fff;font:inherit;font-weight:600;font-size:14px;min-height:44px;cursor:pointer}
+.lg-card button{border:0;border-radius:8px;background:#13707A;color:#fff;font:inherit;font-weight:600;font-size:14px;min-height:44px;cursor:pointer}
 .lg-card button:disabled{opacity:.6}
-.lg-err{background:#fde4e4;color:#b91c1c;border-radius:8px;padding:8px 10px;font-size:12.5px}
+.lg-err{background:#43191a;color:#f87171;border-radius:8px;padding:8px 10px;font-size:12.5px}
 .lg-err:empty{display:none}
 .lg-note{font-size:11.5px!important}
 </style>
@@ -483,6 +494,18 @@ const downloads={save:async({filename,data})=>{const b=data instanceof Blob?data
 window.claude={use:async n=>({db,user,assets,downloads})[n]||null};
 /* fotos em nova aba: o navegador bloqueia abrir data: direto, então abre como arquivo temporário */
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="data:"]');if(!a)return;e.preventDefault();fetch(a.href).then(r=>r.blob()).then(b=>window.open(URL.createObjectURL(b),'_blank'))},true);
+
+/* aplicativo instalável (PWA) */
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+let instEv=null;const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const iOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function instBtn(){const b=document.getElementById('instBtn');if(!b)return;if(standalone()){b.hidden=true;return}
+ if(instEv||iOS){b.hidden=false;b.onclick=async()=>{document.body.classList.remove('mob-open');
+  if(instEv){instEv.prompt();const r=await instEv.userChoice.catch(()=>null);if(r&&r.outcome==='accepted'){instEv=null;b.hidden=true}return}
+  const sb=document.getElementById('sheetBody');sb.innerHTML='<div class="sh-h"><div><h2>Instalar no iPhone</h2><p class="muted small" style="margin:4px 0 0">O app fica na tela de início e abre em tela cheia.</p></div><button class="x" data-act="fechar" aria-label="Fechar">×</button></div><ol style="margin:0;padding-left:20px;display:grid;gap:10px;line-height:1.5"><li>Abra este site no <strong>Safari</strong>.</li><li>Toque em <strong>Compartilhar</strong> (o quadrado com a seta para cima, na barra de baixo).</li><li>Escolha <strong>Adicionar à Tela de Início</strong> e toque em <strong>Adicionar</strong>.</li></ol>';document.getElementById('sheet').hidden=false}}}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;instBtn()});
+addEventListener('appinstalled',()=>{instEv=null;const b=document.getElementById('instBtn');if(b)b.hidden=true});
+document.addEventListener('DOMContentLoaded',instBtn);
 
 /* conta */
 window.fbConta={
@@ -1523,10 +1546,9 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#bm
 $('#mobtog').addEventListener('click',()=>document.body.classList.toggle('mob-open'));
 $('#scrim').addEventListener('click',()=>document.body.classList.remove('mob-open'));
 $('#colltog').addEventListener('click',()=>{const c=document.body.classList.toggle('collapsed');try{localStorage.setItem('go-coll',c?'1':'')}catch(_){}});
-const SUN='<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',MOON='<svg class="ic" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
-function setTheme(t,save){const r=document.documentElement;if(t)r.dataset.theme=t;else delete r.dataset.theme;$('#themeBtn').innerHTML=r.dataset.theme==='dark'?SUN:MOON;if(save)try{localStorage.setItem('go-tema',t||'')}catch(_){}}
-$('#themeBtn').addEventListener('click',()=>{setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark',true);if(S.route==='novo'&&S.draft)setupSigs()});
-try{const tm=localStorage.getItem('go-tema');setTheme(tm||document.documentElement.dataset.theme||'');if(localStorage.getItem('go-coll'))document.body.classList.add('collapsed')}catch(_){setTheme(document.documentElement.dataset.theme||'')}
+/* tema único: escuro (o app ignora o tema claro do navegador ou do Claude) */
+{const r=document.documentElement,fix=()=>{if(r.dataset.theme!=='dark')r.dataset.theme='dark'};fix();new MutationObserver(fix).observe(r,{attributes:true,attributeFilter:['data-theme']})}
+try{if(localStorage.getItem('go-coll'))document.body.classList.add('collapsed')}catch(_){}
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet()});
 document.addEventListener('input',e=>{const el=e.target,D=el.dataset||{};
@@ -1578,6 +1600,7 @@ render(true);
 (async()=>{
  await window.__auth;if(window.__fbErro){banner(window.__fbErro);Object.keys(ready).forEach(k=>ready[k]=true);render(true);return}
  const use=n=>(window.claude&&claude.use)?claude.use(n).catch(()=>null):Promise.resolve(null);
+ use('desktop').then(async d=>{if(!d||d.fs||!d.install)return;try{const st=await d.install.state();if(st==='available'||st==='installed'){const b=$('#instBtn');b.querySelector('span').textContent=st==='installed'?'Abrir app no computador':'Instalar no computador';b.hidden=false;b.onclick=async()=>{try{st==='installed'&&d.install.open?await d.install.open():await d.install.request()}catch(e){}}}}catch(e){}});
  [db,user,assets,dl]=await Promise.all(['db','user','assets','downloads'].map(use));
  if(user){try{uid=await user.id()}catch(e){}try{owner=!!(await user.isOwner())}catch(e){}}
  if(!db){Object.keys(ready).forEach(k=>ready[k]=true);banner('Banco de dados indisponível. Recarregue a página.');render(true);return}

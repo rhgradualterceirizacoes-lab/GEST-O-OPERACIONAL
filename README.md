@@ -55,6 +55,13 @@ Em **Cadastros** (e em **Gerência › Usuários**):
 - **Vídeos:** não são aceitos nesta versão, porque não cabem no banco gratuito.
 - **Leituras:** o plano gratuito permite 50 mil leituras por dia. Cada abertura do app lê os registros mais recentes (até 1.000) e cada foto exibida conta como uma leitura.
 
-## No celular
+## Instalar como aplicativo
 
-Abra o site no navegador do celular e use **Adicionar à tela de início** para ele abrir em tela cheia, como um aplicativo. O check-in por GPS pede permissão de localização na primeira vez.
+O site é um aplicativo instalável (PWA), sempre no tema escuro:
+
+- **Android e computador (Chrome/Edge):** abra o site e use **Menu › Instalar aplicativo** (ou o ícone de instalar na barra de endereço).
+- **iPhone/iPad:** abra no **Safari**, toque em **Compartilhar** e em **Adicionar à Tela de Início**. O botão *Instalar aplicativo* no menu mostra o passo a passo.
+
+Instalado, ele ganha ícone próprio, abre em tela cheia e carrega mais rápido. Login e dados continuam no Firebase e precisam de internet; o check-in por GPS pede permissão de localização na primeira vez.
+
+Arquivos do aplicativo: `manifest.webmanifest`, `sw.js` e a pasta `icons/`.
